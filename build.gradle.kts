@@ -1,7 +1,7 @@
 plugins {
     id("java-library")
     id("org.openapi.generator") version "7.27.0"
-    id("maven-publish")
+    id("maven-publish") // This register the publishToLocal task
 }
 // Add toolchain java 21
 java {
@@ -60,3 +60,12 @@ tasks.named("openApiGenerate") { dependsOn(tasks.named("openApiValidate")) }
 
 sourceSets["main"].java.srcDir(gen.map { it.dir("src/main/java") })
 tasks.named("compileJava") { dependsOn(tasks.named("openApiGenerate")) }
+
+// Configure publishing to Maven repository
+publishing {
+    publications{
+        create<MavenPublication>("maven"){
+            from(components["java"])
+        }
+    }
+}
