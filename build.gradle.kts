@@ -1,8 +1,14 @@
 plugins {
-    id("java")
+    id("java-library")
     id("org.openapi.generator") version "7.27.0"
+    id("maven-publish")
 }
-
+// Add toolchain java 21
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 group = "dev.dafc"
 version = "1.0-SNAPSHOT"
 
@@ -11,6 +17,9 @@ repositories {
 }
 
 dependencies {
+    api("com.fasterxml.jackson.core:jackson-annotations:2.21")
+    api("jakarta.annotation:jakarta.annotation-api:3.0.0")
+
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -19,3 +28,35 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+val gen = layout.buildDirectory.dir("generated/openapi")
+
+openApiGenerate{
+    generatorName.set("java")
+    library.set("resttemplate")
+    inputSpec.set("$rootDir/src/main/resources/openapi/tareas-api.yaml")
+    outputDir.set(gen)
+    modelPackage.set("dev.dafc.api.model")
+    globalProperties.set(mapOf(
+        "apis" to "false",
+        "models" to "",
+        "supportingFiles" to "false",
+        "apiTests" to "false", "apiDocs" to "false",
+        "modelTests" to "false", "modelDocs" to "false"
+    ))
+    configOptions.set(mapOf(
+        "dateLibrary" to "java8",
+        "useJakartaEe" to "true",
+        "openApiNullable" to "false",
+        "useBeanValidation" to "false",
+        "hideGenerationTimestamp" to "true"
+    ))
+}
+
+tasks.named<org.openapitools.generator.gradle.plugin.tasks.ValidateTask>("openApiValidate") {
+    inputSpec.set(layout.projectDirectory.file("src/main/resources/openapi/tareas-api.yaml"))
+}
+tasks.named("openApiGenerate") { dependsOn(tasks.named("openApiValidate")) }
+
+sourceSets["main"].java.srcDir(gen.map { it.dir("src/main/java") })
+tasks.named("compileJava") { dependsOn(tasks.named("openApiGenerate")) }
