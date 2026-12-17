@@ -64,8 +64,19 @@ tasks.named("compileJava") { dependsOn(tasks.named("openApiGenerate")) }
 // Configure publishing to Maven repository
 publishing {
     publications{
+        // Maven local
         create<MavenPublication>("maven"){
             from(components["java"])
+        }
+    }
+    repositories {
+        maven {
+            name = "nexus"
+            val releasesRepoUrl = uri("http://localhost:8081/repository/maven-releases/")
+            val snapshotsRepoUrl = uri("http://localhost:8081/repository/maven-snapshots/")
+            url = if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl
+            isAllowInsecureProtocol = true
+            credentials(PasswordCredentials::class)
         }
     }
 }
