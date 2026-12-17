@@ -10,7 +10,7 @@ java {
     }
 }
 group = "dev.dafc"
-version = "1.0-SNAPSHOT"
+version = "1.0"
 
 repositories {
     mavenCentral()
