@@ -101,6 +101,8 @@ components:
           readOnly: true
         title:
           type: string
+        description:
+          type: string
         status:
           $ref: '#/components/schemas/TaskStatus'
     TaskList:
