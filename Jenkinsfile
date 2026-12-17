@@ -31,7 +31,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'nexus-creds',
+                        credentialsId: 'nexus-cred',
                         usernameVariable: 'ORG_GRADLE_PROJECT_nexusUsername',
                         passwordVariable: 'ORG_GRADLE_PROJECT_nexusPassword'
                     )
