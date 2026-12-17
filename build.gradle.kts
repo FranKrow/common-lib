@@ -2,6 +2,7 @@ plugins {
     id("java-library")
     id("org.openapi.generator") version "7.27.0"
     id("maven-publish") // This register the publishToLocal task
+    id("org.sonarqube") version "7.6.0.18749"
 }
 // Add toolchain java 21
 java {
@@ -10,7 +11,7 @@ java {
     }
 }
 group = "dev.dafc"
-version = "1.0"
+version = (findProperty("ciVersion") as String?) ?: "1.0"
 
 repositories {
     mavenCentral()
@@ -78,5 +79,13 @@ publishing {
             isAllowInsecureProtocol = true
             credentials(PasswordCredentials::class)
         }
+    }
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "dev.dafc-common-lib")
+        property("sonar.host.url", "http://localhost:9000")
+        property("sonar.exclusions", "**/build/generated/**")
     }
 }
